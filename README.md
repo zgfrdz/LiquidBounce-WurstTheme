@@ -2,11 +2,11 @@
 
 # LiquidBounce WurstTheme
 
-基于 [LiquidBounce 0.38.0](https://github.com/CCBlueX/LiquidBounce) 的定制分支 · 原生 Wurst 风格 GUI
+基于 [LiquidBounce](https://github.com/CCBlueX/LiquidBounce) 的定制分支 · 原生 Wurst 风格 GUI
 
 </div>
 
-LiquidBounce WurstTheme 是一个以 **Wurst 7 风格原生 ClickGUI / HUD** 为核心的 LiquidBounce 分支。它移除了原版的 Web 主题系统、CEF/MCEF 浏览器集成与自定义 `java.awt` 字体系统，改用 Minecraft 原版渲染管线（vanilla font + `GuiGraphicsExtractor`），使客户端 UI 更轻量、更贴近原版观感。
+LiquidBounce WurstTheme 是一个以 **Wurst 风格原生 ClickGUI / HUD** 为核心的 LiquidBounce 分支。它移除了原版的 Web 主题系统、CEF/MCEF 浏览器集成与自定义 `java.awt` 字体系统，改用 Minecraft 原版渲染管线（vanilla font + `GuiGraphicsExtractor`），使客户端 UI 更轻量、更贴近原版观感。
 
 > 详细的技术改动清单请参阅 [NATIVE_WURST_GUI.md](./NATIVE_WURST_GUI.md)。
 
@@ -37,7 +37,6 @@ ClickGUI 的打开按键可在模块设置中修改。
 ## 🛠️ 环境要求
 
 - **JDK 21+**
-- **Minecraft**：`1.21.11` ～ `<26.2`（见 `gradle.properties`）
 
 ## 🚀 构建与运行
 
