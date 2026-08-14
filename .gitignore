@@ -16,3 +16,5 @@
 *.log
 /.fabric/
 /lb-src.zip
+/LiquidBounce-0.39.0/
+chat.txt

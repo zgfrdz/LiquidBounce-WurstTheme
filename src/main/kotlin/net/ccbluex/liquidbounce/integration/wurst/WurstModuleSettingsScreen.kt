@@ -709,8 +709,8 @@ class WurstModuleSettingsScreen(
     }
 
     override fun onClose() {
-        if (mc.screen === this) {
-            mc.setScreen(parentScreen)
+        if (mc.gui.screen() === this) {
+            mc.gui.setScreen(parentScreen)
         }
     }
 

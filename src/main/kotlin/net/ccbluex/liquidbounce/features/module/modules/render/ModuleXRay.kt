@@ -18,6 +18,7 @@
  */
 package net.ccbluex.liquidbounce.features.module.modules.render
 
+import net.ccbluex.liquidbounce.utils.kotlin.addAll
 import net.ccbluex.fastutil.Pool.Companion.use
 import net.ccbluex.liquidbounce.features.command.commands.module.CommandXRay
 import net.ccbluex.liquidbounce.features.module.ClientModule
@@ -32,12 +33,9 @@ import net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS
 import net.minecraft.world.level.block.Blocks.ANVIL
 import net.minecraft.world.level.block.Blocks.BARREL
 import net.minecraft.world.level.block.Blocks.BEACON
-import net.minecraft.world.level.block.Blocks.BLACK_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.BLAST_FURNACE
-import net.minecraft.world.level.block.Blocks.BLUE_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.BOOKSHELF
 import net.minecraft.world.level.block.Blocks.BREWING_STAND
-import net.minecraft.world.level.block.Blocks.BROWN_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.CARTOGRAPHY_TABLE
 import net.minecraft.world.level.block.Blocks.CAULDRON
 import net.minecraft.world.level.block.Blocks.CHAIN_COMMAND_BLOCK
@@ -51,7 +49,6 @@ import net.minecraft.world.level.block.Blocks.COMPOSTER
 import net.minecraft.world.level.block.Blocks.COPPER_BLOCK
 import net.minecraft.world.level.block.Blocks.COPPER_ORE
 import net.minecraft.world.level.block.Blocks.CRAFTING_TABLE
-import net.minecraft.world.level.block.Blocks.CYAN_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.DAMAGED_ANVIL
 import net.minecraft.world.level.block.Blocks.DEEPSLATE_COAL_ORE
 import net.minecraft.world.level.block.Blocks.DEEPSLATE_COPPER_ORE
@@ -78,8 +75,6 @@ import net.minecraft.world.level.block.Blocks.FLOWER_POT
 import net.minecraft.world.level.block.Blocks.FURNACE
 import net.minecraft.world.level.block.Blocks.GOLD_BLOCK
 import net.minecraft.world.level.block.Blocks.GOLD_ORE
-import net.minecraft.world.level.block.Blocks.GRAY_SHULKER_BOX
-import net.minecraft.world.level.block.Blocks.GREEN_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.GRINDSTONE
 import net.minecraft.world.level.block.Blocks.HOPPER
 import net.minecraft.world.level.block.Blocks.IRON_BLOCK
@@ -90,28 +85,21 @@ import net.minecraft.world.level.block.Blocks.LAPIS_ORE
 import net.minecraft.world.level.block.Blocks.LAVA
 import net.minecraft.world.level.block.Blocks.LAVA_CAULDRON
 import net.minecraft.world.level.block.Blocks.LECTERN
-import net.minecraft.world.level.block.Blocks.LIGHT_BLUE_SHULKER_BOX
-import net.minecraft.world.level.block.Blocks.LIGHT_GRAY_SHULKER_BOX
-import net.minecraft.world.level.block.Blocks.LIME_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.LODESTONE
 import net.minecraft.world.level.block.Blocks.LOOM
-import net.minecraft.world.level.block.Blocks.MAGENTA_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.NETHERITE_BLOCK
 import net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE
 import net.minecraft.world.level.block.Blocks.NETHER_PORTAL
 import net.minecraft.world.level.block.Blocks.NETHER_QUARTZ_ORE
-import net.minecraft.world.level.block.Blocks.ORANGE_SHULKER_BOX
-import net.minecraft.world.level.block.Blocks.PINK_SHULKER_BOX
-import net.minecraft.world.level.block.Blocks.PURPLE_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK
 import net.minecraft.world.level.block.Blocks.RAW_COPPER_BLOCK
 import net.minecraft.world.level.block.Blocks.RAW_GOLD_BLOCK
 import net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK
 import net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK
 import net.minecraft.world.level.block.Blocks.REDSTONE_ORE
-import net.minecraft.world.level.block.Blocks.RED_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.REPEATING_COMMAND_BLOCK
 import net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR
+import net.minecraft.world.level.block.Blocks.DYED_SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.SHULKER_BOX
 import net.minecraft.world.level.block.Blocks.SMITHING_TABLE
 import net.minecraft.world.level.block.Blocks.SMOKER
@@ -121,8 +109,6 @@ import net.minecraft.world.level.block.Blocks.TNT
 import net.minecraft.world.level.block.Blocks.TRAPPED_CHEST
 import net.minecraft.world.level.block.Blocks.WATER
 import net.minecraft.world.level.block.Blocks.WATER_CAULDRON
-import net.minecraft.world.level.block.Blocks.WHITE_SHULKER_BOX
-import net.minecraft.world.level.block.Blocks.YELLOW_SHULKER_BOX
 import net.minecraft.world.level.block.state.BlockState
 
 /**
@@ -142,7 +128,7 @@ object ModuleXRay : ClientModule("XRay", ModuleCategories.RENDER) {
     private val exposedOnly by boolean("ExposedOnly", false)
         .onChanged(::valueChangedReload)
 
-    private val defaultBlocks = arrayOf(
+    private val defaultBlocks = arrayOf<Block>(
         // Overworld ores
         COAL_ORE,
         COPPER_ORE,
@@ -165,7 +151,6 @@ object ModuleXRay : ClientModule("XRay", ModuleCategories.RENDER) {
 
         // Overworld mineral blocks
         COAL_BLOCK,
-        COPPER_BLOCK,
         DIAMOND_BLOCK,
         EMERALD_BLOCK,
         GOLD_BLOCK,
@@ -196,23 +181,7 @@ object ModuleXRay : ClientModule("XRay", ModuleCategories.RENDER) {
         TRAPPED_CHEST,
 
         // Storage blocks (shulker box variants)
-        BLACK_SHULKER_BOX,
-        BLUE_SHULKER_BOX,
-        BROWN_SHULKER_BOX,
-        CYAN_SHULKER_BOX,
-        GRAY_SHULKER_BOX,
-        GREEN_SHULKER_BOX,
-        LIGHT_BLUE_SHULKER_BOX,
-        LIGHT_GRAY_SHULKER_BOX,
-        LIME_SHULKER_BOX,
-        MAGENTA_SHULKER_BOX,
-        ORANGE_SHULKER_BOX,
-        PINK_SHULKER_BOX,
-        PURPLE_SHULKER_BOX,
-        RED_SHULKER_BOX,
         SHULKER_BOX,
-        WHITE_SHULKER_BOX,
-        YELLOW_SHULKER_BOX,
 
         // Utility blocks
         BEACON,
@@ -274,7 +243,13 @@ object ModuleXRay : ClientModule("XRay", ModuleCategories.RENDER) {
     // Set of blocks that will not be excluded
     val blocks: MutableSet<Block> by blocks(
         "Blocks",
-        blockSortedSetOf(blocks = defaultBlocks)
+        blockSortedSetOf(blocks = defaultBlocks).apply {
+            // Copper blocks
+            addAll(COPPER_BLOCK)
+
+            // Shulkers
+            addAll(DYED_SHULKER_BOX)
+        }
     ).onChanged(::valueChangedReload)
 
     /**
@@ -311,11 +286,11 @@ object ModuleXRay : ClientModule("XRay", ModuleCategories.RENDER) {
     }
 
     override fun onEnabled() {
-        mc.levelRenderer.allChanged()
+        mc.levelExtractor.allChanged()
     }
 
     override fun onDisabled() {
-        mc.levelRenderer.allChanged()
+        mc.levelExtractor.allChanged()
     }
 
     @Suppress("UNUSED_PARAMETER")
@@ -324,7 +299,7 @@ object ModuleXRay : ClientModule("XRay", ModuleCategories.RENDER) {
 
         mc.execute {
             // Reload world renderer on block list change
-            mc.levelRenderer.allChanged()
+            mc.levelExtractor.allChanged()
         }
     }
 

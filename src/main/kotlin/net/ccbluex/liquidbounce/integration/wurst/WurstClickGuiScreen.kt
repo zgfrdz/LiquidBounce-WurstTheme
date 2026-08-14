@@ -150,7 +150,7 @@ class WurstClickGuiScreen : Screen("ClickGUI".asPlainText()) {
                             window.modules[row].enabled = !window.modules[row].enabled
                         } else {
                             // Right-click opens the module's graphical parameter panel.
-                            mc.setScreen(WurstModuleSettingsScreen(window.modules[row], this))
+                            mc.gui.setScreen(WurstModuleSettingsScreen(window.modules[row], this))
                         }
                         return true
                     }
@@ -194,7 +194,7 @@ class WurstClickGuiScreen : Screen("ClickGUI".asPlainText()) {
     }
 
     override fun onClose() {
-        if (mc.screen === this) mc.setScreen(null)
+        if (mc.gui.screen() === this) mc.gui.setScreen(null)
     }
 
     override fun shouldCloseOnEsc() = true

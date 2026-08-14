@@ -49,6 +49,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.VoxelShape
+import org.joml.Matrix4f
 import org.joml.Matrix4fc
 import java.util.concurrent.ConcurrentSkipListSet
 
@@ -109,7 +110,7 @@ object ModuleBlockESP : ClientModule("BlockESP", ModuleCategories.RENDER) {
         }
 
         protected fun getDynamicTransformsUniform(
-            modelView: Matrix4fc? = null,
+            modelView: Matrix4f? = null,
             colorModulatorAlpha: Int = -1,
         ) = getDynamicTransformsUniform(
             modelView = modelView,
@@ -142,7 +143,7 @@ object ModuleBlockESP : ClientModule("BlockESP", ModuleCategories.RENDER) {
         @Suppress("unused")
         private val renderHandler = handler<WorldRenderEvent> { event ->
             if (outline) {
-                mc.mainRenderTarget.drawGenericBlockESP(
+                mc.gameRenderer.mainRenderTarget().drawGenericBlockESP(
                     outlinesRenderState,
                     ClientRenderPipelines.relativeLines(useColor),
                     distanceFade,
@@ -154,7 +155,7 @@ object ModuleBlockESP : ClientModule("BlockESP", ModuleCategories.RENDER) {
                 }
             }
 
-            mc.mainRenderTarget.drawGenericBlockESP(
+            mc.gameRenderer.mainRenderTarget().drawGenericBlockESP(
                 facesRenderState,
                 ClientRenderPipelines.relativeQuads(useColor),
                 distanceFade,

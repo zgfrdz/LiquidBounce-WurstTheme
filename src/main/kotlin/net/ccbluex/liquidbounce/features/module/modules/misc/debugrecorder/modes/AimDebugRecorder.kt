@@ -29,6 +29,7 @@ import net.ccbluex.liquidbounce.utils.entity.lastPos
 import net.ccbluex.liquidbounce.utils.entity.lastRotation
 import net.ccbluex.liquidbounce.utils.entity.rotation
 import net.ccbluex.liquidbounce.utils.math.minus
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
 

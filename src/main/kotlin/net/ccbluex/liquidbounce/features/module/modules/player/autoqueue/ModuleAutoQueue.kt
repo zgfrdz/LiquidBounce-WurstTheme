@@ -44,17 +44,17 @@ object ModuleAutoQueue : ClientModule("AutoQueue", ModuleCategories.PLAYER, alia
     private enum class PauseCondition(override val tag: String) : Tagged, BooleanSupplier {
         CLICK_GUI_OPEN("ClickGuiOpen") {
             override fun getAsBoolean(): Boolean {
-                return mc.screen is net.ccbluex.liquidbounce.integration.wurst.WurstClickGuiScreen
+                return mc.gui.screen() is net.ccbluex.liquidbounce.integration.wurst.WurstClickGuiScreen
             }
         },
         CHAT_SCREEN_OPEN("ChatScreenOpen") {
-            override fun getAsBoolean() = mc.screen is ChatScreen
+            override fun getAsBoolean() = mc.gui.screen() is ChatScreen
         },
         CONTAINER_SCREEN_OPEN("ContainerScreenOpen") {
-            override fun getAsBoolean() = mc.screen is AbstractContainerScreen<*>
+            override fun getAsBoolean() = mc.gui.screen() is AbstractContainerScreen<*>
         },
         PAUSE_SCREEN_OPEN("PauseScreenOpen") {
-            override fun getAsBoolean() = mc.screen is PauseScreen
+            override fun getAsBoolean() = mc.gui.screen() is PauseScreen
         },
     }
 }

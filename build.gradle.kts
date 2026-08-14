@@ -341,6 +341,10 @@ tasks.register<Copy>("copyZipInclude") {
     into("build/libs/zip")
 }
 
+tasks.named("sourcesJar") {
+    dependsOn("generateGitProperties")
+}
+
 tasks.named("build") {
     dependsOn("copyZipInclude")
 }

@@ -161,7 +161,7 @@ class TaskProgressScreen(
 
     override fun tick() {
         if (taskManager.isCompleted) {
-            mc.setScreen(TitleScreen())
+            mc.gui.setScreen(TitleScreen())
         }
     }
 

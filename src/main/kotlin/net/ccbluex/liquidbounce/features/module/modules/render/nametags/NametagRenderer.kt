@@ -22,6 +22,7 @@ import net.ccbluex.liquidbounce.render.gui.ItemStackListRenderer.drawItemStackLi
 import net.ccbluex.liquidbounce.render.drawRoundedRect
 import net.ccbluex.liquidbounce.render.engine.type.Color4b
 import net.ccbluex.liquidbounce.utils.client.mc
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 private const val NAMETAG_PADDING: Int = 15

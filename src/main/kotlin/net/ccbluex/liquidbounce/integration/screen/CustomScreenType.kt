@@ -27,31 +27,31 @@ enum class CustomScreenType(
     CLICK_GUI("clickgui"),
     ALT_MANAGER("altmanager"),
     PROXY_MANAGER("proxymanager"),
-    TITLE("title", { it is TitleScreen }, open = { mc.setScreen(TitleScreen()) }),
+    TITLE("title", { it is TitleScreen }, open = { mc.gui.setScreen(TitleScreen()) }),
     MULTIPLAYER(
         "multiplayer",
         { it is JoinMultiplayerScreen || it is SafetyScreen },
-        open = { mc.setScreen(JoinMultiplayerScreen(ScreenManager.parent)) }
+        open = { mc.gui.setScreen(JoinMultiplayerScreen(ScreenManager.parent)) }
     ),
     MULTIPLAYER_REALMS(
         "multiplayer_realms",
         { it is RealmsMainScreen },
-        open = { mc.setScreen(RealmsMainScreen(ScreenManager.parent)) }
+        open = { mc.gui.setScreen(RealmsMainScreen(ScreenManager.parent)) }
     ),
     SINGLEPLAYER(
         "singleplayer",
         { it is SelectWorldScreen },
-        open = { mc.setScreen(SelectWorldScreen(ScreenManager.parent)) }
+        open = { mc.gui.setScreen(SelectWorldScreen(ScreenManager.parent)) }
     ),
     CREATE_WORLD(
         "create_world",
         { it is CreateWorldScreen },
-        open = { CreateWorldScreen.openFresh(mc) { mc.setScreen(SelectWorldScreen(ScreenManager.parent)) } }
+        open = { CreateWorldScreen.openFresh(mc) { mc.gui.setScreen(SelectWorldScreen(ScreenManager.parent)) } }
     ),
     OPTIONS(
         "options",
         { it is OptionsScreen },
-        open = { mc.setScreen(OptionsScreen(ScreenManager.parent, mc.options, mc.level != null)) }
+        open = { mc.gui.setScreen(OptionsScreen(ScreenManager.parent, mc.options, mc.level != null)) }
     ),
     GAME_MENU("game_menu", { it is PauseScreen }),
     INVENTORY("inventory", { it is InventoryScreen || it is CreativeModeInventoryScreen }),

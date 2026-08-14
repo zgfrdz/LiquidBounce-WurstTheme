@@ -17,21 +17,27 @@
  * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package net.ccbluex.liquidbounce.interfaces;
+package net.ccbluex.liquidbounce.injection.mixins.minecraft.gui;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.scores.PlayerScoreEntry;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
 
-@NullMarked
-public interface OutlineBufferSourceSingleDrawAddition {
-    /**
-     * {@link net.minecraft.client.renderer.OutlineBufferSource#getBuffer(RenderType)} creates a consumer which
-     * renders to the outline framebuffer but also to the original framebuffer.
-     * <p>
-     * If you only want to render to the outline framebuffer, use this method.
-     */
-    @Nullable
-    VertexConsumer liquid_bounce_getSingleDrawBuffers(RenderType layer);
+import java.util.Comparator;
+
+@Mixin(Hud.class)
+public interface MixinHudAccessor {
+
+    @Accessor("HOTBAR_SELECTION_SPRITE")
+    static Identifier getHotbarSelectionTexture() {
+        throw new AssertionError();
+    }
+
+    @Accessor("SCORE_DISPLAY_ORDER")
+    static Comparator<PlayerScoreEntry> getScoreboardEntryComparator() {
+        throw new AssertionError();
+    }
+
 }

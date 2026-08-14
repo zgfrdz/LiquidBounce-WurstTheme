@@ -29,7 +29,7 @@ object ModuleClickGui : ClientModule(
 
     override fun onEnabled() {
         if (!LiquidBounce.isInitialized || !inGame) return
-        mc.execute { mc.setScreen(WurstClickGuiScreen()) }
+        mc.execute { mc.gui.setScreen(WurstClickGuiScreen()) }
         super.onEnabled()
     }
 }

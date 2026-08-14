@@ -20,6 +20,7 @@
 package net.ccbluex.liquidbounce.render.gui
 
 import net.ccbluex.liquidbounce.utils.client.mc
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.client.gui.render.GuiRenderer
 import net.minecraft.client.gui.screens.achievement.StatsScreen
 import net.ccbluex.liquidbounce.render.engine.type.BoundingBox2f

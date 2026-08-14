@@ -107,7 +107,7 @@ public final class StaticMeshStorage {
     }
 
     private void writeBaseBlockPosUniform(BlockPos baseBlockPos) {
-        try (var view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.baseBlockPosUniform, false, true)) {
+        try (var view = this.baseBlockPosUniform.map(false, true)) {
             Std140Builder.intoBuffer(view.data())
                 .putIVec3(baseBlockPos.getX(), baseBlockPos.getY(), baseBlockPos.getZ());
         }

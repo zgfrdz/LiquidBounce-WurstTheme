@@ -18,6 +18,7 @@
  */
 package net.ccbluex.liquidbounce.config.types.group
 
+import net.minecraft.world.entity.EntityType
 import com.google.gson.JsonArray
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
@@ -59,7 +60,7 @@ import net.minecraft.core.Vec3i
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.effect.MobEffect
-import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.phys.Vec3

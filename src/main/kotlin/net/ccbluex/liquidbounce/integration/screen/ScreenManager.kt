@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.TitleScreen
  */
 object ScreenManager : EventListener {
     val screenAcknowledgement = ScreenAcknowledgement()
-    val parent: Screen get() = mc.screen ?: TitleScreen()
+    val parent: Screen get() = mc.gui.screen() ?: TitleScreen()
     val screen: CustomScreen? get() = null
 
     @JvmStatic

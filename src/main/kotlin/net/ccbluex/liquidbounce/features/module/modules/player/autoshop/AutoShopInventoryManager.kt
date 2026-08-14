@@ -29,6 +29,7 @@ import net.ccbluex.liquidbounce.utils.entity.armorItems
 import net.ccbluex.liquidbounce.utils.item.getPotionEffects
 import net.ccbluex.liquidbounce.utils.kotlin.sumValues
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.PotionItem
 
@@ -55,8 +56,8 @@ object AutoShopInventoryManager : EventListener {
             // collects all kinds of colorful blocks together
             // so that there is no dependency on color
             when {
-                stack.item.isWool() -> newItems.addTo(WOOL_ID, stack.count)
-                stack.item.isTerracotta() -> newItems.addTo(TERRACOTTA_ID, stack.count)
+                stack.`is`(ItemTags.WOOL) -> newItems.addTo(WOOL_ID, stack.count)
+                stack.`is`(ItemTags.TERRACOTTA) -> newItems.addTo(TERRACOTTA_ID, stack.count)
                 stack.item.isStainedGlass() -> newItems.addTo(STAINED_GLASS_ID, stack.count)
                 stack.item.isConcrete() -> newItems.addTo(CONCRETE_ID, stack.count)
             }

@@ -1,6 +1,6 @@
-# LiquidBounce 0.38.0 — Native Wurst-style rendering build
+# LiquidBounce 0.39.0 (Minecraft 26.2) — Native Wurst-style rendering build
 
-This source tree removes LiquidBounce's web Theme system **and** the custom `java.awt`-based font system from the GUI path, and replaces the client-facing GUI/HUD/text rendering with native Minecraft `GuiGraphicsExtractor` rendering (vanilla font, vanilla pipelines), following the visual structure of Wurst 7's GPL-3.0 ClickGUI.
+This source tree removes LiquidBounce's web Theme system **and** the custom `java.awt`-based font system from the GUI path, and replaces the client-facing GUI/HUD/text rendering with native Minecraft `GuiGraphicsExtractor` rendering (vanilla font, vanilla pipelines), following the visual structure of Wurst 7's GPL-3.0 ClickGUI. Upgraded to support LiquidBounce 0.39.0 and Minecraft 26.2.
 
 ---
 
@@ -59,10 +59,10 @@ Removed render infrastructure that only these used:
 - `ModuleManager` registrations for Chams / ItemChams / Hats / Radar; `ModuleCrosshair` keeps only the vanilla `CrosshairCircle` mode
 
 Related mixins cleaned up (they injected the removed rendering):
-- `MixinGuiRenderer` — removed the HUD-blur render-target injection and blur-overlay blit
-- `MixinGameRenderer` — removed `drawItemCharms` (ItemChams lightmap copy)
-- `MixinLivingEntityRenderer` — removed `render_Chams` (render-type remap)
-- `MixinLevelRenderer` — removed `onRender` / `onDrawOutlines` (OutlineShaderRenderer FBO pass)
+- `MixinGuiRenderer` — removed the HUD-blur render-target injection and blur-overlay blit; updated to 26.2 primitive topology
+- `MixinGameRenderer` — removed `drawItemCharms` (ItemChams lightmap copy); updated to `mainRenderTarget`
+- `MixinLivingEntityRenderer` — removed `render_Chams` (render-type remap); updated to `kotlin.Pair`
+- `MixinLevelRenderer` — removed `onRender` / `onDrawOutlines` (OutlineShaderRenderer FBO pass); updated to 26.2 level render pipeline
 - `MixinItemInHandRenderer` — removed `hookFirstPersonShieldTint` (ItemChams shield tint)
 - Deleted `MixinBannerRenderer.java` + `MixinShieldSpecialRenderer.java` (ItemChams shield tint) and their `liquidbounce.mixins.json` entries
 - Deleted `utils/render/FirstPersonShieldTint.java`
@@ -90,12 +90,16 @@ Kept rendering that is **functional** world/ESP rendering: the ESP/world-render 
 
 ---
 
-## 3. Crash fixes (from `latest_game.log`)
+## 3. Crash fixes & 26.2 Upgrade Adapters
 
 1. `java.awt.HeadlessException` at `FontFace.fillStyle` — fixed by removing the custom font system (vanilla fonts only).
 2. `NoSuchMethodError: TinyFileDialogs.tinyfd_messageBox` in `ErrorHandler` — wrapped in `try/catch (LinkageError)` and falls back to logging on platforms without the native dialog (e.g. Android).
 3. `IllegalStateException: Command 'client' already exists` — `CommandManager.addCommand` now logs and skips already-registered commands instead of crashing on resource reload.
 4. `UnsatisfiedLinkError` loading PyTorch natives on Android — deep learning engine init is skipped on Android; `ModelManager.load()` no-ops when the engine is unavailable.
+5. Minecraft 26.2 Render & GUI migration:
+   - Replaced removed `MultiBufferSource` & `OutlineBufferSource` with 26.2 `SubmitNodeCollection` & `StorageEspOutlineContext`.
+   - Adapted `mc.gui.screen()` / `mc.gui.overlay()` / `mc.gui.hud.getChat()` encapsulations.
+   - Upgraded `liquidbounce.accesswidener` to Minecraft 26.2 field/class mapping specifications.
 
 ---
 
@@ -105,11 +109,11 @@ The visual architecture is based on the Wurst 7 ClickGUI structure (category win
 
 ## Final review / build verification
 
-Built with `./gradlew build -x test -x detekt` on Linux aarch64 (Java 25, Gradle 9.5.0, Fabric Loom 1.16.3) — **BUILD SUCCESSFUL**. Output: `build/libs/liquidbounce-0.38.0.jar` (≈45 MB).
+Built with `./gradlew build -x test -x detekt` on Linux aarch64 (Java 25, Gradle 9.5.0, Fabric Loom 1.17.19) — **BUILD SUCCESSFUL**. Output: `build/libs/liquidbounce-0.39.0.jar` (≈46.6 MB).
 
 Final review confirmed:
 - No `theme` / `mcef` / font-system classes or assets in the JAR.
 - No removed shader-render classes (`Chams`, `ItemChams`, `Hats`, `Radar`, `CrosshairCS2`, `BlurEffectRenderer`, `OutlineShaderRenderer`, `OverlayShaderRenderer`, `FirstPersonShieldTint`).
-- No leftover references in the root `src/` (the single stale `@see ModuleItemChams.Lightmap` javadoc was cleaned).
-- `liquidbounce.mixins.json` contains no orphan references to removed mixins.
-- Kept classes (`WurstClickGuiScreen`, `ProgressInterceptor`, ESP modules) are present.
+- `liquidbounce.mixins.json` and `liquidbounce.accesswidener` are completely synchronized with Minecraft 26.2.
+- Kept classes (`WurstClickGuiScreen`, `ProgressInterceptor`, ESP modules) are present and fully compatible with Minecraft 26.2.
+

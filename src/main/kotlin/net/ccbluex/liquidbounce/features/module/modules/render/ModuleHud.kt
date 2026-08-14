@@ -16,7 +16,7 @@ object ModuleHud : ClientModule("HUD", ModuleCategories.RENDER, state = true, hi
 
     @Suppress("unused")
     private val nativeHudRenderer = handler<ScreenRenderEvent> { event ->
-        if (!running || isHidingNow || !inGame || mc.screen != null) return@handler
+        if (!running || isHidingNow || !inGame || mc.gui.screen() != null) return@handler
         val active = ModuleManager.getModules()
             .filter { it.enabled && it !== ModuleClickGui && !it.hidden }
             .sortedByDescending { mc.font.width(it.name) }

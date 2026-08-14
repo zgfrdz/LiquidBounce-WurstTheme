@@ -18,6 +18,7 @@
  */
 package net.ccbluex.liquidbounce.features.module.modules.render
 
+import net.ccbluex.liquidbounce.utils.kotlin.addAll
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet
 import kotlinx.coroutines.Dispatchers
 import net.ccbluex.fastutil.mapToArray
@@ -46,6 +47,7 @@ import net.ccbluex.liquidbounce.utils.entity.cameraDistance
 import net.ccbluex.liquidbounce.utils.inventory.Slots
 import net.ccbluex.liquidbounce.utils.kotlin.Minecraft
 import net.ccbluex.liquidbounce.utils.render.WorldToScreen
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.core.BlockPos
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
@@ -92,23 +94,9 @@ object ModuleBedPlates : ClientModule("BedPlates", ModuleCategories.RENDER), Bed
                 Blocks.WATER,
 
                 Blocks.GLASS,
-                Blocks.WHITE_STAINED_GLASS,
-                Blocks.ORANGE_STAINED_GLASS,
-                Blocks.MAGENTA_STAINED_GLASS,
-                Blocks.LIGHT_BLUE_STAINED_GLASS,
-                Blocks.YELLOW_STAINED_GLASS,
-                Blocks.LIME_STAINED_GLASS,
-                Blocks.PINK_STAINED_GLASS,
-                Blocks.GRAY_STAINED_GLASS,
-                Blocks.LIGHT_GRAY_STAINED_GLASS,
-                Blocks.CYAN_STAINED_GLASS,
-                Blocks.PURPLE_STAINED_GLASS,
-                Blocks.BLUE_STAINED_GLASS,
-                Blocks.BROWN_STAINED_GLASS,
-                Blocks.GREEN_STAINED_GLASS,
-                Blocks.RED_STAINED_GLASS,
-                Blocks.BLACK_STAINED_GLASS,
-            )
+            ).apply {
+                addAll(Blocks.STAINED_GLASS)
+            }
 
             override fun test(block: Block): Boolean {
                 val state = block.defaultBlockState()

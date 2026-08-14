@@ -66,3 +66,11 @@ fun Services.with(
         profileResolver
     )
 }
+
+// Copied from 26.1.2
+val Minecraft.isSingleplayer: Boolean
+    get() {
+        val singleplayerServer = this.singleplayerServer
+        return singleplayerServer != null && !singleplayerServer.isPublished
+    }
+// Copied from 26.1.2 end

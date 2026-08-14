@@ -46,6 +46,7 @@ import net.ccbluex.liquidbounce.utils.client.world
 import net.ccbluex.liquidbounce.utils.entity.getDamageFromExplosion
 import net.ccbluex.liquidbounce.utils.entity.getEffectiveDamage
 import net.ccbluex.liquidbounce.utils.network.entityIdC2SInteractOrAttack
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.network.protocol.game.ClientboundExplodePacket
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
@@ -127,7 +128,7 @@ object CommandFakePlayer : Command.Factory, EventListener {
                 }
 
                 if (playersToRemove.isEmpty()) {
-                    mc.gui.chat.removeMessage("CFakePlayer#info")
+                    mc.gui.hud.chat.removeMessage("CFakePlayer#info")
                     val data = MessageMetadata(id = "CFakePlayer#info", remove = false)
 
                     chat(warning((command.result("noFakePlayerNamed", name))), metadata = data)

@@ -21,16 +21,20 @@ package net.ccbluex.liquidbounce.injection.mixins.minecraft.gui;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.ccbluex.liquidbounce.LiquidBounce;
 import net.ccbluex.liquidbounce.event.EventManager;
 import net.ccbluex.liquidbounce.event.events.OverlayMessageEvent;
 import net.ccbluex.liquidbounce.event.events.OverlayRenderEvent;
-import net.ccbluex.liquidbounce.event.events.ScreenRenderEvent;
 import net.ccbluex.liquidbounce.event.events.PerspectiveEvent;
+import net.ccbluex.liquidbounce.event.events.ScreenEvent;
+import net.ccbluex.liquidbounce.event.events.ScreenRenderEvent;
 import net.ccbluex.liquidbounce.features.misc.HideAppearance;
 import net.ccbluex.liquidbounce.features.module.modules.combat.ModuleSwordBlock;
 import net.ccbluex.liquidbounce.features.module.modules.player.ModuleReach;
+import net.ccbluex.liquidbounce.features.module.modules.player.cheststealer.features.FeatureSilentScreen;
 import net.ccbluex.liquidbounce.features.module.modules.render.DoRender;
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleAntiBlind;
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleFreeCam;
@@ -38,8 +42,12 @@ import net.ccbluex.liquidbounce.features.module.modules.render.crosshair.ModuleC
 import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -94,6 +102,48 @@ public abstract class MixinGui {
         }
     }
 
+    @Shadow
+    public abstract void setScreen(@Nullable Screen screen);
 
+    /**
+     * Fixes recursive screen opening,
+     * this is usually caused by another mod such as Lunar Client.
+     * Can also happen when opening a screen during [ScreenEvent].
+     */
+    @Unique
+    private static final ScopedValue<Void> RECURSIVE_SCREEN_OPENING = ScopedValue.newInstance();
+
+    /**
+     * Handle opening screens
+     *
+     * @param screen       to be opened (null = no screen at all)
+     * @param callbackInfo callback
+     */
+    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+    private void hookScreen(@Nullable Screen screen, CallbackInfo callbackInfo) {
+        if (RECURSIVE_SCREEN_OPENING.isBound()) {
+            return;
+        }
+
+        var event = ScopedValue.where(RECURSIVE_SCREEN_OPENING, null)
+            .call(() -> EventManager.INSTANCE.callEvent(new ScreenEvent(screen)));
+
+        if (event.isCancelled()) {
+            callbackInfo.cancel();
+        }
+
+        // Who need this GUI?
+        if (screen instanceof AccessibilityOnboardingScreen) {
+            callbackInfo.cancel();
+            this.setScreen(new TitleScreen(true));
+        }
+    }
+
+    @WrapWithCondition(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/MouseHandler;releaseMouse()V"))
+    private boolean cancelScreenMouseForChestStealer(MouseHandler instance) {
+        // Allows rotation.
+        return !LiquidBounce.INSTANCE.isInitialized() ||
+            !FeatureSilentScreen.INSTANCE.getShouldHide() || FeatureSilentScreen.INSTANCE.getUnlockCursor();
+    }
 
 }

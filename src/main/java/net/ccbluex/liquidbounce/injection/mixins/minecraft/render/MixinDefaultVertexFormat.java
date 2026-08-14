@@ -17,26 +17,43 @@
  * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package net.ccbluex.liquidbounce.injection.mixins.minecraft.gui;
+package net.ccbluex.liquidbounce.injection.mixins.minecraft.render;
 
-import net.minecraft.client.gui.Gui;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.scores.PlayerScoreEntry;
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.Comparator;
+@Mixin(DefaultVertexFormat.class)
+public interface MixinDefaultVertexFormat {
 
-@Mixin(Gui.class)
-public interface MixinGuiAccessor {
-
-    @Accessor("HOTBAR_SELECTION_SPRITE")
-    static Identifier getHotbarSelectionTexture() {
+    @Accessor("POSITION_FORMAT")
+    static GpuFormat getPOSITION_FORMAT() {
         throw new AssertionError();
     }
 
-    @Accessor("SCORE_DISPLAY_ORDER")
-    static Comparator<PlayerScoreEntry> getScoreboardEntryComparator() {
+    @Accessor("COLOR_FORMAT")
+    static GpuFormat getCOLOR_FORMAT() {
+        throw new AssertionError();
+    }
+
+    @Accessor("UV0_FORMAT")
+    static GpuFormat getUV0_FORMAT() {
+        throw new AssertionError();
+    }
+
+    @Accessor("UV1_FORMAT")
+    static GpuFormat getUV1_FORMAT() {
+        throw new AssertionError();
+    }
+
+    @Accessor("UV2_FORMAT")
+    static GpuFormat getUV2_FORMAT() {
+        throw new AssertionError();
+    }
+
+    @Accessor("LINE_WIDTH_FORMAT")
+    static GpuFormat getLINE_WIDTH_FORMAT() {
         throw new AssertionError();
     }
 

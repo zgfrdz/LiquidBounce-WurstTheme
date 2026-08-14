@@ -35,6 +35,7 @@ import net.ccbluex.liquidbounce.utils.math.geometry.PlaneSection
 import net.ccbluex.liquidbounce.utils.math.minus
 import net.ccbluex.liquidbounce.utils.math.toVec3d
 import net.ccbluex.liquidbounce.utils.math.withLength
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.world.entity.projectile.arrow.Arrow
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.ClipContext

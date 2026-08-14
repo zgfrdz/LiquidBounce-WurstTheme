@@ -48,6 +48,7 @@ import net.ccbluex.liquidbounce.utils.world.stronghold.PosteriorSnapshot
 import net.ccbluex.liquidbounce.utils.world.stronghold.StrongholdBayesianEstimator
 import net.ccbluex.liquidbounce.utils.world.stronghold.StrongholdHypothesis
 import net.ccbluex.liquidbounce.utils.world.stronghold.StrongholdHypothesisGenerator
+import net.ccbluex.liquidbounce.utils.math.center
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket
@@ -57,7 +58,7 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.resources.ResourceKey
 import net.minecraft.util.Mth
 import net.minecraft.core.BlockPos
-import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.projectile.EyeOfEnder
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.ChunkPos
@@ -368,7 +369,7 @@ object ModuleStrongholdFinder : ClientModule(
     }
 
     private fun handleEyeSpawnPacket(packet: ClientboundAddEntityPacket) {
-        if (packet.type != EntityType.EYE_OF_ENDER) {
+        if (packet.type != EntityTypes.EYE_OF_ENDER) {
             return
         }
 
