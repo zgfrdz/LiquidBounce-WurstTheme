@@ -14,7 +14,7 @@ fabric-api = "0.149.1+26.1.2"
 
 # mcef
 # mc-authlib
-mc_authlib = "1.7.0"
+mc_authlib = "1.7.1"
 # Polyglot
 polyglot = "25.0.3"
 # djl
