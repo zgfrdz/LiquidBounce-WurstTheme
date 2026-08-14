@@ -22,7 +22,6 @@ package net.ccbluex.liquidbounce.features.blink.esp
 import com.mojang.blaze3d.vertex.PoseStack
 import net.ccbluex.liquidbounce.config.types.group.Mode
 import net.ccbluex.liquidbounce.config.types.group.ModeValueGroup
-import net.ccbluex.liquidbounce.injection.mixins.minecraft.render.MixinLevelRendererAccessor
 import net.ccbluex.liquidbounce.event.events.GameRenderEvent
 import net.ccbluex.liquidbounce.event.events.WorldRenderEvent
 import net.ccbluex.liquidbounce.event.handler
@@ -124,7 +123,7 @@ class BlinkEspModel(
             rs.y - cameraState.pos.y,
             rs.z - cameraState.pos.z,
             poseStack,
-            (mc.levelRenderer as MixinLevelRendererAccessor).getSubmitNodeStorage(),
+            mc.levelRenderer.submitNodeStorage,
         )
     }
 }

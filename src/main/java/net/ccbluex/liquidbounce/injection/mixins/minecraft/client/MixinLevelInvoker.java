@@ -17,17 +17,18 @@
  * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package net.ccbluex.liquidbounce.injection.mixins.minecraft.render;
+package net.ccbluex.liquidbounce.injection.mixins.minecraft.client;
 
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.LevelEntityGetter;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(LevelRenderer.class)
-public interface MixinLevelRendererAccessor {
+@Mixin(Level.class)
+public interface MixinLevelInvoker {
 
-    @Accessor("submitNodeStorage")
-    SubmitNodeStorage getSubmitNodeStorage();
+    @Invoker
+    LevelEntityGetter<Entity> invokeGetEntities();
 
 }

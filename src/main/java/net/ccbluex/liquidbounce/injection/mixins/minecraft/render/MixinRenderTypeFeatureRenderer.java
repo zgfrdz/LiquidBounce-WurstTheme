@@ -19,24 +19,16 @@
 
 package net.ccbluex.liquidbounce.injection.mixins.minecraft.render;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.ccbluex.liquidbounce.utils.collection.GenericPools;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import org.jspecify.annotations.NullMarked;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.Shadow;
 
-import java.util.HashMap;
+@Mixin(RenderTypeFeatureRenderer.class)
+public abstract class MixinRenderTypeFeatureRenderer {
 
-@NullMarked
-@Mixin(RenderSetup.class)
-public abstract class MixinRenderSetup {
-
-    @SuppressWarnings("rawtypes")
-    @WrapOperation(method = "getTextures", at = @At(value = "NEW", target = "()Ljava/util/HashMap;"))
-    private HashMap getCachedHashMap(Operation<HashMap> original) {
-        return GenericPools.HASH_MAP.borrow();
-    }
+    @Shadow
+    protected abstract VertexConsumer getVertexBuilder(RenderType renderType);
 
 }
