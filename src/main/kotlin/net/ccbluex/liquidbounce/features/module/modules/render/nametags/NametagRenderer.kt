@@ -1,0 +1,85 @@
+/*
+ * This file is part of LiquidBounce (https://github.com/CCBlueX/LiquidBounce)
+ *
+ * Copyright (c) 2015 - 2026 CCBlueX
+ *
+ * LiquidBounce is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * LiquidBounce is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with LiquidBounce. If not, see <https://www.gnu.org/licenses/>.
+ */
+package net.ccbluex.liquidbounce.features.module.modules.render.nametags
+
+import net.ccbluex.liquidbounce.render.gui.ItemStackListRenderer.drawItemStackList
+import net.ccbluex.liquidbounce.render.drawRoundedRect
+import net.ccbluex.liquidbounce.render.engine.type.Color4b
+import net.ccbluex.liquidbounce.utils.client.mc
+import net.minecraft.client.gui.GuiGraphicsExtractor
+
+private const val NAMETAG_PADDING: Int = 15
+
+// Vanilla GUI font height (replaces the removed LiquidBounce custom font renderer)
+private const val FONT_SIZE = 9f
+private const val BACKGROUND_X_OFFSET = 0.1f * FONT_SIZE
+private const val BACKGROUND_Y_OFFSET_TOP = -0.1f
+private const val BACKGROUND_Y_OFFSET_BOTTOM = 1.1f
+private const val BACKGROUND_X_PADDING = 0.2f * FONT_SIZE
+
+internal fun GuiGraphicsExtractor.drawNametag(nametag: NametagRenderState, posX: Float, posY: Float) {
+    if (nametag.entity == null) {
+        return
+    }
+
+    if (!nametag.equipments.equipment.isEmpty) {
+        drawItemStackList(nametag.equipments.stacksView)
+            .centerX(posX)
+            .centerY(posY - NAMETAG_PADDING * nametag.scale)
+            .scale(nametag.scale)
+            .itemStackRenderer(nametag.equipmentStackRenderer)
+            .rectBackground(Color4b.TRANSPARENT)
+            .draw()
+    }
+
+    // Vanilla font rendering (replaces the removed LiquidBounce custom font renderer)
+    val font = mc.font
+    val scale = nametag.scale
+
+    pose().pushMatrix()
+    pose().translate(posX, posY)
+    pose().scale(scale, scale)
+
+    val textWidth = font.width(nametag.text).toFloat()
+
+    // Make the model view matrix center the text when rendering
+    pose().translate(-textWidth * 0.5f, -font.lineHeight * 0.5f)
+
+    val x1 = -BACKGROUND_X_OFFSET
+    val y1 = font.lineHeight * BACKGROUND_Y_OFFSET_TOP
+    val x2 = textWidth + BACKGROUND_X_PADDING
+    val y2 = font.lineHeight * BACKGROUND_Y_OFFSET_BOTTOM
+
+    // Background
+    drawRoundedRect(
+        x1 = x1,
+        y1 = y1,
+        x2 = x2,
+        y2 = y2,
+        radius = ModuleNametags.backgroundRadius,
+        fillColor = Color4b.DEFAULT_BG_COLOR,
+        outlineColor = Color4b.BLACK,
+        outlineWidth = ModuleNametags.borderWidth,
+    )
+
+    // Text (vanilla font, drawn at the matrix origin)
+    text(font, nametag.text, 0, 0, 0xFFFFFFFF.toInt(), true)
+
+    pose().popMatrix()
+}
