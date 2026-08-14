@@ -68,18 +68,8 @@ public abstract class MixinGameRenderer {
     private Minecraft minecraft;
 
     @Shadow
-    public abstract Minecraft getMinecraft();
-
-    @Shadow
     @Final
     private Camera mainCamera;
-
-    @Shadow
-    public abstract void tick();
-
-    @Shadow
-    @Final
-    private Lightmap lightmap;
 
     @Shadow
     @Final
@@ -139,16 +129,6 @@ public abstract class MixinGameRenderer {
         return fogMode;
     }
 
-    /**
-     * Hook screen render event
-     */
-    @Inject(method = "extractGui", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
-            shift = At.Shift.AFTER))
-    public void hookScreenRender(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded,
-        CallbackInfo ci, @Local(name = "graphics") GuiGraphicsExtractor graphics) {
-        EventManager.INSTANCE.callEvent(new ScreenRenderEvent(graphics, deltaTracker.getGameTimeDeltaPartialTick(false)));
-    }
 
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
     private void injectHurtCam(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {

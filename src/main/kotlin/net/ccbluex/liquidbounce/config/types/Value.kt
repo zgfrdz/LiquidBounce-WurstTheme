@@ -162,7 +162,21 @@ open class Value<T : Any>(
     @JvmName("getTagValue")
     fun getTagValue(): Any = when (this) {
         is MultiChoiceListValue<*> -> "${get().size}/${choices.size}"
-        else -> getValue()
+        is ModeValueGroup<*> -> activeMode.name
+        else -> when (val v = get()) {
+            is ClosedFloatingPointRange<*> -> "${v.start}..${v.endInclusive}"
+            is IntRange -> "${v.first}..${v.last}"
+            is LongRange -> "${v.first}..${v.last}"
+            is ClosedRange<*> -> "${v.start}..${v.endInclusive}"
+            is Tagged -> v.tag
+            is Array<*> -> v.joinToString(", ", "[", "]")
+            is IntArray -> v.joinToString(", ", "[", "]")
+            is FloatArray -> v.joinToString(", ", "[", "]")
+            is DoubleArray -> v.joinToString(", ", "[", "]")
+            is LongArray -> v.joinToString(", ", "[", "]")
+            is Collection<*> -> v.joinToString(", ", "[", "]")
+            else -> v
+        }
     }
 
     @ScriptApiRequired

@@ -53,13 +53,19 @@ class WurstModuleSettingsScreen(
 ) : Screen("${module.name} 参数设置".asPlainText()) {
 
     private enum class WidgetKind {
-        GROUP_HEADER, TOGGLE_GROUP, BOOL, SLIDER, CHOOSE, MULTI_CHOOSE,
+        GROUP_HEADER, TOGGLE_GROUP, BOOL, SLIDER, RANGE_SLIDER, CHOOSE, MULTI_CHOOSE,
         MODE, COLOR, BIND, KEY, TEXT, READ_ONLY
     }
 
     private class Entry(val value: Value<*>, val kind: WidgetKind, val indent: Int)
 
-    private class SliderDrag(val value: Value<*>, val channel: Int?, val railX0: Int, val railX1: Int)
+    private class SliderDrag(
+        val value: Value<*>,
+        val channel: Int?,
+        val knobIndex: Int?,
+        val railX0: Int,
+        val railX1: Int
+    )
 
     private val entries = mutableListOf<Entry>()
     private val expanded = mutableSetOf<Value<*>>()
@@ -133,6 +139,7 @@ class WurstModuleSettingsScreen(
     private fun classify(value: Value<*>): WidgetKind = when (value.valueType) {
         ValueType.BOOLEAN -> WidgetKind.BOOL
         ValueType.FLOAT, ValueType.INT -> if (value is RangedValue<*>) WidgetKind.SLIDER else WidgetKind.READ_ONLY
+        ValueType.FLOAT_RANGE, ValueType.INT_RANGE -> if (value is RangedValue<*>) WidgetKind.RANGE_SLIDER else WidgetKind.READ_ONLY
         ValueType.CHOOSE -> WidgetKind.CHOOSE
         ValueType.CHOICE -> WidgetKind.MODE
         ValueType.MULTI_CHOOSE -> WidgetKind.MULTI_CHOOSE
@@ -140,7 +147,9 @@ class WurstModuleSettingsScreen(
         ValueType.BIND -> WidgetKind.BIND
         ValueType.KEY -> WidgetKind.KEY
         ValueType.TEXT -> if (value.get() is String) WidgetKind.TEXT else WidgetKind.READ_ONLY
-        else -> WidgetKind.READ_ONLY
+        else -> if (value is RangedValue<*>) {
+            if (value.get() is ClosedRange<*>) WidgetKind.RANGE_SLIDER else WidgetKind.SLIDER
+        } else WidgetKind.READ_ONLY
     }
 
     // ---------------------------------------------------------------- layout
@@ -159,7 +168,7 @@ class WurstModuleSettingsScreen(
     private fun entryHeight(entry: Entry): Int {
         val base = when (entry.kind) {
             WidgetKind.GROUP_HEADER -> groupHeight
-            WidgetKind.SLIDER -> sliderHeight
+            WidgetKind.SLIDER, WidgetKind.RANGE_SLIDER -> sliderHeight
             else -> rowHeight
         }
         val extra = if (entry.value in expanded) expandedHeight(entry) else 0
@@ -265,6 +274,7 @@ class WurstModuleSettingsScreen(
                 drawCheckRow(context, entry.value.name, enabled, x, y, indent, mouseX, mouseY)
             }
             WidgetKind.SLIDER -> drawSliderRow(context, entry.value, x, y, w, indent)
+            WidgetKind.RANGE_SLIDER -> drawRangeSliderRow(context, entry.value, x, y, w, indent)
             WidgetKind.CHOOSE, WidgetKind.MODE -> drawChoiceRow(context, entry, x, y, w, indent, mouseY, false)
             WidgetKind.MULTI_CHOOSE -> drawChoiceRow(context, entry, x, y, w, indent, mouseY, true)
             WidgetKind.COLOR -> drawColorRow(context, entry, x, y, w, indent)
@@ -308,6 +318,29 @@ class WurstModuleSettingsScreen(
         val t = sliderNormalized(value)
         val knobX = x + 2 + ((w - 6) * t).toInt()
         context.fill(knobX, railY0, knobX + 4, railY1, accent)
+    }
+
+    private fun drawRangeSliderRow(context: GuiGraphicsExtractor, value: Value<*>, x: Int, y: Int, w: Int, indent: Int) {
+        val valueText = formatRangeValue(value)
+        context.text(font, value.name, x + 2 + indent, y + 2, textColor, false)
+        context.text(font, valueText, x + w - font.width(valueText) - 2, y + 2, accent, false)
+
+        val railY0 = y + rowHeight - 2
+        val railY1 = y + rowHeight + 4
+        context.fill(x + 2, railY0, x + w - 2, railY1, railBg)
+
+        val (tMin, tMax) = rangeSliderNormalized(value)
+        val railW = w - 6
+        val knobMinX = x + 2 + (railW * tMin).toInt()
+        val knobMaxX = x + 2 + (railW * tMax).toInt()
+
+        // Highlight active span between knobs
+        if (knobMaxX >= knobMinX) {
+            context.fill(knobMinX, railY0 + 1, knobMaxX + 4, railY1 - 1, 0x6655AA55)
+        }
+        // Min & Max knobs
+        context.fill(knobMinX, railY0, knobMinX + 4, railY1, accent)
+        context.fill(knobMaxX, railY0, knobMaxX + 4, railY1, accent)
     }
 
     private fun drawChoiceRow(
@@ -522,7 +555,22 @@ class WurstModuleSettingsScreen(
             }
             WidgetKind.SLIDER -> {
                 if (button == 0 && mouseY >= y + rowHeight - 2) {
-                    dragging = SliderDrag(entry.value, null, x + 2, x + w - 2)
+                    dragging = SliderDrag(entry.value, null, null, x + 2, x + w - 2)
+                    updateSlider(dragging!!, mouseX)
+                } else if (button == 1) {
+                    entry.value.restore()
+                }
+            }
+            WidgetKind.RANGE_SLIDER -> {
+                if (button == 0 && mouseY >= y + rowHeight - 2) {
+                    val (tMin, tMax) = rangeSliderNormalized(entry.value)
+                    val railW = w - 6
+                    val knobMinX = x + 2 + (railW * tMin).toInt()
+                    val knobMaxX = x + 2 + (railW * tMax).toInt()
+                    val distMin = kotlin.math.abs(mouseX - (knobMinX + 2))
+                    val distMax = kotlin.math.abs(mouseX - (knobMaxX + 2))
+                    val knobIndex = if (distMin <= distMax) 0 else 1
+                    dragging = SliderDrag(entry.value, null, knobIndex, x + 2, x + w - 2)
                     updateSlider(dragging!!, mouseX)
                 } else if (button == 1) {
                     entry.value.restore()
@@ -586,7 +634,7 @@ class WurstModuleSettingsScreen(
                     val index = (mouseY - y - rowHeight) / colorSliderHeight
                     if (index in 0..3 && mouseY >= y + rowHeight) {
                         if (button == 0) {
-                            dragging = SliderDrag(entry.value, index, x + 26, x + w - 2)
+                            dragging = SliderDrag(entry.value, index, null, x + 26, x + w - 2)
                             updateSlider(dragging!!, mouseX)
                         } else {
                             entry.value.restore()
@@ -636,6 +684,15 @@ class WurstModuleSettingsScreen(
             updateSlider(drag, mouseX.toInt())
         }
         super.mouseMoved(mouseX, mouseY)
+    }
+
+    override fun mouseDragged(click: MouseButtonEvent, deltaX: Double, deltaY: Double): Boolean {
+        val drag = dragging
+        if (drag != null) {
+            updateSlider(drag, click.x().toInt())
+            return true
+        }
+        return super.mouseDragged(click, deltaX, deltaY)
     }
 
     override fun mouseReleased(click: MouseButtonEvent): Boolean {
@@ -722,6 +779,26 @@ class WurstModuleSettingsScreen(
         if (value in expanded) expanded.remove(value) else expanded.add(value)
     }
 
+    private fun getRangeBounds(value: Value<*>): Pair<Double, Double>? {
+        if (value !is RangedValue<*>) return null
+        val range = value.range
+        val min = when (val start = range.start) {
+            is Float -> start.toDouble()
+            is Int -> start.toDouble()
+            is Long -> start.toDouble()
+            is Double -> start
+            else -> return null
+        }
+        val max = when (val end = range.endInclusive) {
+            is Float -> end.toDouble()
+            is Int -> end.toDouble()
+            is Long -> end.toDouble()
+            is Double -> end
+            else -> return null
+        }
+        return if (max > min) Pair(min, max) else null
+    }
+
     private fun updateSlider(drag: SliderDrag, mouseX: Int) {
         val t = ((mouseX - drag.railX0).toDouble() / (drag.railX1 - drag.railX0).coerceAtLeast(1)).coerceIn(0.0, 1.0)
         val value = drag.value
@@ -742,32 +819,56 @@ class WurstModuleSettingsScreen(
         }
 
         if (value !is RangedValue<*>) return
-        val range = value.range
-        val min: Double
-        val max: Double
-        when (val start = range.start) {
-            is Float -> {
-                min = start.toDouble()
-                max = (range.endInclusive as Float).toDouble()
-            }
-            is Int -> {
-                min = start.toDouble()
-                max = (range.endInclusive as Int).toDouble()
-            }
-            is Long -> {
-                min = start.toDouble()
-                max = (range.endInclusive as Long).toDouble()
-            }
-            is Double -> {
-                min = start
-                max = range.endInclusive as Double
-            }
-            else -> return
-        }
-        if (max <= min) return
-
+        val bounds = getRangeBounds(value) ?: return
+        val (min, max) = bounds
         val raw = min + (max - min) * t
-        when (val current = value.get()) {
+
+        if (drag.knobIndex != null) {
+            // Range slider update (0 = min, 1 = max)
+            when (val cur = value.get()) {
+                is ClosedFloatingPointRange<*> -> {
+                    var curMin = (cur.start as Float)
+                    var curMax = (cur.endInclusive as Float)
+                    val rawF = raw.toFloat()
+                    if (drag.knobIndex == 0) {
+                        curMin = minOf(rawF, curMax)
+                    } else {
+                        curMax = maxOf(rawF, curMin)
+                    }
+                    value.setByString("${formatFloat(curMin)}..${formatFloat(curMax)}")
+                }
+                is IntRange -> {
+                    var curMin = cur.first
+                    var curMax = cur.last
+                    val rawI = raw.roundToInt()
+                    if (drag.knobIndex == 0) {
+                        curMin = minOf(rawI, curMax)
+                    } else {
+                        curMax = maxOf(rawI, curMin)
+                    }
+                    value.setByString("$curMin..$curMax")
+                }
+                is LongRange -> {
+                    var curMin = cur.first
+                    var curMax = cur.last
+                    val rawL = raw.roundToLong()
+                    if (drag.knobIndex == 0) {
+                        curMin = minOf(rawL, curMax)
+                    } else {
+                        curMax = maxOf(rawL, curMin)
+                    }
+                    value.setByString("$curMin..$curMax")
+                }
+                is ClosedRange<*> -> {
+                    val rawF = raw.toFloat()
+                    value.setByString("${formatFloat(rawF)}..${formatFloat(rawF)}")
+                }
+            }
+            return
+        }
+
+        // Single slider update
+        when (value.get()) {
             is Float -> value.setByString(formatFloat(raw.toFloat()))
             is Int -> value.setByString(raw.roundToInt().toString())
             is Long -> value.setByString(raw.roundToLong().toString())
@@ -778,29 +879,8 @@ class WurstModuleSettingsScreen(
 
     private fun sliderNormalized(value: Value<*>): Double {
         if (value !is RangedValue<*>) return 0.0
-        val range = value.range
-        val min: Double
-        val max: Double
-        when (val start = range.start) {
-            is Float -> {
-                min = start.toDouble()
-                max = (range.endInclusive as Float).toDouble()
-            }
-            is Int -> {
-                min = start.toDouble()
-                max = (range.endInclusive as Int).toDouble()
-            }
-            is Long -> {
-                min = start.toDouble()
-                max = (range.endInclusive as Long).toDouble()
-            }
-            is Double -> {
-                min = start
-                max = range.endInclusive as Double
-            }
-            else -> return 0.0
-        }
-        if (max <= min) return 0.0
+        val bounds = getRangeBounds(value) ?: return 0.0
+        val (min, max) = bounds
         val current = when (val c = value.get()) {
             is Float -> c.toDouble()
             is Int -> c.toDouble()
@@ -811,14 +891,46 @@ class WurstModuleSettingsScreen(
         return ((current - min) / (max - min)).coerceIn(0.0, 1.0)
     }
 
+    private fun rangeSliderNormalized(value: Value<*>): Pair<Double, Double> {
+        val bounds = getRangeBounds(value) ?: return Pair(0.0, 1.0)
+        val (bMin, bMax) = bounds
+        val cur = value.get()
+        val (vMin, vMax) = when (cur) {
+            is ClosedFloatingPointRange<*> -> Pair((cur.start as Number).toDouble(), (cur.endInclusive as Number).toDouble())
+            is IntRange -> Pair(cur.first.toDouble(), cur.last.toDouble())
+            is LongRange -> Pair(cur.first.toDouble(), cur.last.toDouble())
+            is ClosedRange<*> -> Pair((cur.start as Number).toDouble(), (cur.endInclusive as Number).toDouble())
+            else -> return Pair(0.0, 1.0)
+        }
+        val tMin = ((vMin - bMin) / (bMax - bMin)).coerceIn(0.0, 1.0)
+        val tMax = ((vMax - bMin) / (bMax - bMin)).coerceIn(0.0, 1.0)
+        return Pair(minOf(tMin, tMax), maxOf(tMin, tMax))
+    }
+
     private fun sliderValueText(value: Value<*>): String {
         if (value !is RangedValue<*>) return ""
+        val suffix = value.suffix
         return when (val current = value.get()) {
-            is Float -> formatFloat(current) + value.suffix
-            is Double -> formatFloat(current.toFloat()) + value.suffix
-            is Int -> current.toString() + value.suffix
-            is Long -> current.toString() + value.suffix
+            is Float -> formatFloat(current) + suffix
+            is Double -> formatFloat(current.toFloat()) + suffix
+            is Int -> current.toString() + suffix
+            is Long -> current.toString() + suffix
             else -> ""
+        }
+    }
+
+    private fun formatRangeValue(value: Value<*>): String {
+        val suffix = (value as? RangedValue<*>)?.suffix ?: ""
+        return when (val cur = value.get()) {
+            is ClosedFloatingPointRange<*> -> {
+                val start = cur.start as? Float ?: (cur.start as Number).toFloat()
+                val end = cur.endInclusive as? Float ?: (cur.endInclusive as Number).toFloat()
+                "${formatFloat(start)} - ${formatFloat(end)}$suffix"
+            }
+            is IntRange -> "${cur.first} - ${cur.last}$suffix"
+            is LongRange -> "${cur.first} - ${cur.last}$suffix"
+            is ClosedRange<*> -> "${cur.start} - ${cur.endInclusive}$suffix"
+            else -> currentDisplay(value)
         }
     }
 
@@ -831,7 +943,42 @@ class WurstModuleSettingsScreen(
 
     private fun currentDisplay(value: Value<*>): String {
         if (value is MultiChoiceListValue<*>) return multiCurrent(value)
-        return value.getTagValue()?.toString() ?: ""
+        val suffix = (value as? RangedValue<*>)?.suffix ?: ""
+        return when (val v = value.get()) {
+            null -> "None"
+            is ClosedFloatingPointRange<*> -> {
+                val start = v.start as? Float ?: (v.start as Number).toFloat()
+                val end = v.endInclusive as? Float ?: (v.endInclusive as Number).toFloat()
+                "${formatFloat(start)} - ${formatFloat(end)}$suffix"
+            }
+            is IntRange -> "${v.first} - ${v.last}$suffix"
+            is LongRange -> "${v.first} - ${v.last}$suffix"
+            is ClosedRange<*> -> "${v.start} - ${v.endInclusive}$suffix"
+            is Array<*> -> v.joinToString(", ", "[", "]")
+            is IntArray -> v.joinToString(", ", "[", "]")
+            is FloatArray -> v.map { formatFloat(it) }.joinToString(", ", "[", "]")
+            is DoubleArray -> v.map { formatFloat(it.toFloat()) }.joinToString(", ", "[", "]")
+            is LongArray -> v.joinToString(", ", "[", "]")
+            is Collection<*> -> v.joinToString(", ", "[", "]")
+            is Color4b -> colorHex(v)
+            is InputBind -> v.keyName
+            is InputConstants.Key -> keyNameOf(v)
+            is Tagged -> v.tag
+            is Float -> formatFloat(v) + suffix
+            is Double -> formatFloat(v.toFloat()) + suffix
+            is Int, is Long, is Short, is Byte -> v.toString() + suffix
+            is Boolean -> if (v) "开启" else "关闭"
+            is String -> v
+            else -> value.getTagValue().let { tag ->
+                when (tag) {
+                    is Array<*> -> tag.joinToString(", ", "[", "]")
+                    is IntArray -> tag.joinToString(", ", "[", "]")
+                    is FloatArray -> tag.joinToString(", ", "[", "]")
+                    is DoubleArray -> tag.joinToString(", ", "[", "]")
+                    else -> tag.toString()
+                }
+            }
+        }
     }
 
     private fun multiCurrent(value: Value<*>): String {

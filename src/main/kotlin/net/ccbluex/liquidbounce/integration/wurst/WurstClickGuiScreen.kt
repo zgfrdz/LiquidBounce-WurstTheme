@@ -185,6 +185,15 @@ class WurstClickGuiScreen : Screen("ClickGUI".asPlainText()) {
         super.mouseMoved(mouseX, mouseY)
     }
 
+    override fun mouseDragged(click: MouseButtonEvent, deltaX: Double, deltaY: Double): Boolean {
+        dragging?.let {
+            it.x = (click.x().toInt() - dragDx).coerceIn(0, maxOf(0, width - WINDOW_WIDTH))
+            it.y = (click.y().toInt() - dragDy).coerceIn(0, maxOf(0, height - 20))
+            return true
+        }
+        return super.mouseDragged(click, deltaX, deltaY)
+    }
+
     override fun keyPressed(input: KeyEvent): Boolean {
         if (input.key() == 256) {
             onClose()
